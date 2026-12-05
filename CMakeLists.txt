@@ -149,7 +149,6 @@ if(NOT BUILD_TESTS_ONLY AND NOT BUILD_CPU_ONLY)
 
     # Install Rules
     install(TARGETS raytracer RUNTIME DESTINATION bin)
-    install(DIRECTORY scenes/ DESTINATION share/raytracer/scenes)
 endif()
 
 # ==============================================================================
