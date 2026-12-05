@@ -11,6 +11,17 @@ using namespace rt;
 
 constexpr float EPS = 1e-5f;
 
+/** @brief Valeurs par defaut des membres scalaires */
+TEST(HitRecordTest, DefaultInitializedMembers) {
+    HitRecord rec;
+
+    EXPECT_EQ(rec.mat, nullptr);
+    EXPECT_FLOAT_EQ(rec.t, 0.0f);
+    EXPECT_FLOAT_EQ(rec.u, 0.0f);
+    EXPECT_FLOAT_EQ(rec.v, 0.0f);
+    EXPECT_FALSE(rec.front_face);
+}
+
 /** @brief Front face quand ray oppose a la normale sortante */
 TEST(HitRecordTest, FrontFaceWhenRayOpposesNormal) {
     Ray r(Point3(0, 0, 0), Vec3(0, 0, -1));
