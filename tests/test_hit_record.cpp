@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 #include <cmath>
+#include <cstring>
+#include <new>
 #include "raytracer/core/hit_record.cuh"
 #include "raytracer/core/ray.cuh"
 #include "raytracer/core/vec3.cuh"
@@ -10,6 +12,27 @@
 using namespace rt;
 
 constexpr float EPS = 1e-5f;
+
+/** @brief Valeurs par defaut des membres scalaires
+ *
+ *  L'objet est construit par placement-new dans un tampon rempli de 0xFF :
+ *  sans initialiseur par defaut, un membre garderait ces octets au lieu de
+ *  retomber par chance sur une pile a zero. front_face est lu octet par
+ *  octet : un bool a 0xFF n'est pas fiable (EXPECT_FALSE le laisse passer
+ *  en -O2 avec g++). */
+TEST(HitRecordTest, DefaultInitializedMembers) {
+    alignas(HitRecord) unsigned char buf[sizeof(HitRecord)];
+    std::memset(buf, 0xFF, sizeof buf);
+    const HitRecord* rec = new (buf) HitRecord;
+
+    EXPECT_EQ(rec->mat, nullptr);
+    EXPECT_EQ(rec->t, 0.0f);
+    EXPECT_EQ(rec->u, 0.0f);
+    EXPECT_EQ(rec->v, 0.0f);
+    unsigned char front_face_byte = 0xFF;
+    std::memcpy(&front_face_byte, &rec->front_face, 1);
+    EXPECT_EQ(front_face_byte, 0);
+}
 
 /** @brief Front face quand ray oppose a la normale sortante */
 TEST(HitRecordTest, FrontFaceWhenRayOpposesNormal) {
